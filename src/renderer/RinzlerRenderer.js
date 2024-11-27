@@ -290,6 +290,9 @@ export class RinzlerRenderer extends BaseRenderer {
      * @param {import("extern/glm/mat4.js").Mat4Like} modelMatrix
      */
     renderNode(node, modelMatrix = mat4.create()) {
+        // skip rendering hidden nodes
+        if (node.hidden) return;
+
         const localMatrix = getLocalModelMatrix(node);
         modelMatrix = mat4.multiply(mat4.create(), modelMatrix, localMatrix);
         const normalMatrix = mat4.normalFromMat4(mat4.create(), modelMatrix);

@@ -21,6 +21,7 @@ export class Player extends Node {
         super(name);
         this.addChild(c);
         this.cycle = this.children[0];
+        this.disc = this.cycle.children[0];
         // apply inital position
         this.cycle.addComponent(
             new Transform({
@@ -28,6 +29,9 @@ export class Player extends Node {
                 rotation: quat.create().rotateY(Math.PI / 2),
             }),
         );
+
+        // hide disc
+        this.disc.hidden = true;
 
         // add camera
         this.camera = new Node();

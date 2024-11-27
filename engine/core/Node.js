@@ -1,6 +1,7 @@
 // @ts-check
 export class Node {
     constructor(name = "") {
+        this.hidden = false;
         this.name = name;
         /**
          * @type{Node}
