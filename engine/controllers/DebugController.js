@@ -10,8 +10,8 @@ export class DebugController {
             pitch = 0,
             yaw = 0,
             velocity = [0, 0, 0],
-            acceleration = 50,
-            maxSpeed = 5,
+            acceleration = 500,
+            maxSpeed = 500,
             decay = 0.99999,
             pointerSensitivity = 0.002,
         } = {},
@@ -63,16 +63,16 @@ export class DebugController {
 
         // Map user input to the acceleration vector.
         const acc = vec3.create();
-        if (this.keys["KeyW"]) {
+        if (this.keys["ArrowUp"]) {
             vec3.add(acc, acc, forward);
         }
-        if (this.keys["KeyS"]) {
+        if (this.keys["ArrowDown"]) {
             vec3.sub(acc, acc, forward);
         }
-        if (this.keys["KeyD"]) {
+        if (this.keys["ArrowRight"]) {
             vec3.add(acc, acc, right);
         }
-        if (this.keys["KeyA"]) {
+        if (this.keys["ArrowLeft"]) {
             vec3.sub(acc, acc, right);
         }
 

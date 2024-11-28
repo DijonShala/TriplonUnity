@@ -18,6 +18,14 @@ arena
                 Model,
             ).primitives[0].material.baseTexture.mipmap = false),
     );
+arena
+    .filter((node) => node.name.includes("edition"))
+    .forEach(
+        (node) =>
+            (node.getComponentOfType(
+                Model,
+            ).primitives[0].material.baseTexture.mipmap = false),
+    );
 
 // connect physics with arena
 

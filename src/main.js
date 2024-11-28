@@ -5,6 +5,7 @@ import { scene } from "./scene/scene.js";
 import { Player } from "./scene/player.js";
 import { RenderTarget } from "./renderer/RenderTarget.js";
 import { KeyControls } from "./PlayerController.js";
+import { dbgcamera } from "./scene/dbgcamera.js";
 
 const renderer = new RinzlerRenderer();
 await renderer.initialize();
@@ -46,10 +47,6 @@ function add_p2() {
 //add_p2();
 
 // uncomment to enable dbg camera
-/*
-import { dbgcamera } from "./scene/dbgcamera.js";
-camera = dbgcamera;
-*/
 
 new UpdateSystem({
     update: (t, dt) => {
