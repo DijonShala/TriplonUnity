@@ -3,23 +3,28 @@ import { Transform, Node, Camera } from "../../engine/core.js";
 import { quat } from "../../extern/glm/index.js";
 import { Body } from "../Body.js";
 import { KeyControls, PlayerController } from "../PlayerController.js";
-import { cycle as c } from "./cycle.js";
+import { cycle as c1, cycle2 as c2 } from "./cycle.js";
 import { Vector3, Quaternion, world, RAPIER } from "../rapier.js";
 
 export class Player extends Node {
     /**
      *
-     * @param {string} [name=p1]
+     * @param {"p1"|"p2"} [name=p1]
      * @param {import("../../extern/glm/index.js").Vec3Like} pos
-     * @param {KeyControls} [key_controls=KeyControls.ARROWS()]
+     * @param {KeyControls} [key_controls=KeyControls.WASD()]
      */
     constructor(
         name = "p1",
         pos = [0, 10, -50],
-        key_controls = KeyControls.ARROWS(),
+        key_controls = KeyControls.WASD(),
     ) {
         super(name);
-        this.addChild(c);
+        if (name == "p1") {
+            this.addChild(c1);
+        } else {
+            this.addChild(c2);
+        }
+
         this.cycle = this.children[0];
         this.disc = this.cycle.children[0];
         // apply inital position

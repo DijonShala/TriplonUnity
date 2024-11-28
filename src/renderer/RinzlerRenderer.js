@@ -12,6 +12,7 @@ import {
     Sampler,
     Primitive,
     Model,
+    Mesh,
 } from "../../engine/core.js";
 
 import {
@@ -21,11 +22,12 @@ import {
     getModels,
 } from "../../engine/core/SceneUtils.js";
 
-import { BaseRenderer } from "../../engine/renderers/BaseRenderer.js";
 import {
     generateMipmaps2D,
     mipLevelCount,
 } from "../../engine/WebGPUMipmaps.js";
+import { createVertexBuffer } from "../../engine/core/VertexUtils.js";
+import { RenderTarget } from "./RenderTarget.js";
 
 /**
  * @type {GPUVertexBufferLayout}
@@ -49,16 +51,32 @@ const vertexBufferLayout = {
     ],
 };
 
-export class RinzlerRenderer extends BaseRenderer {
-    /**
-     * @param {HTMLCanvasElement} canvas
-     */
-    constructor(canvas) {
-        super(canvas);
+export class RinzlerRenderer {
+    constructor() {
+        this.gpuObjects = new WeakMap();
     }
 
     async initialize() {
-        await super.initialize();
+        const adapter = await navigator.gpu.requestAdapter();
+        const device = await adapter.requestDevice();
+        const format = navigator.gpu.getPreferredCanvasFormat();
+
+        /**
+         * @type {GPUDevice}
+         * @public
+         */
+        this.device = device;
+        /**
+         * @type {GPUTextureFormat}
+         * @public
+         */
+        this.format = format;
+
+        /**
+         * @type {RenderTarget?}
+         * @public
+         */
+        this.render_target = null;
 
         const code = await fetch(
             new URL("RinzlerRenderer.wgsl", import.meta.url),
@@ -81,20 +99,53 @@ export class RinzlerRenderer extends BaseRenderer {
                 depthCompare: "less",
             },
         });
-
-        this.recreateDepthTexture();
         // dummy texture used for textureless meshes
         // https://github.com/gpuweb/gpuweb/issues/851
         this.dummy_tex = this.prepareDummyTexture();
     }
 
-    recreateDepthTexture() {
-        this.depthTexture?.destroy();
-        this.depthTexture = this.device.createTexture({
-            format: "depth24plus",
-            size: [this.canvas.width, this.canvas.height],
-            usage: GPUTextureUsage.RENDER_ATTACHMENT,
+    /**
+     * @param {import("../../engine/core.js").Sampler} sampler
+     */
+    prepareSampler(sampler) {
+        if (this.gpuObjects.has(sampler)) {
+            return this.gpuObjects.get(sampler);
+        }
+
+        const gpuSampler = this.device.createSampler(sampler);
+
+        const gpuObjects = { gpuSampler };
+        this.gpuObjects.set(sampler, gpuObjects);
+        return gpuObjects;
+    }
+
+    /**
+     * @param {Mesh} mesh
+     * @param {GPUVertexBufferLayout} layout
+     */
+    prepareMesh(mesh, layout) {
+        if (this.gpuObjects.has(mesh)) {
+            return this.gpuObjects.get(mesh);
+        }
+
+        const vertexBufferArrayBuffer = createVertexBuffer(
+            mesh.vertices,
+            layout,
+        );
+        const vertexBuffer = WebGPU.createBuffer(this.device, {
+            data: vertexBufferArrayBuffer,
+            usage: GPUBufferUsage.VERTEX,
         });
+
+        const indexBufferArrayBuffer = new Uint32Array(mesh.indices).buffer;
+        const indexBuffer = WebGPU.createBuffer(this.device, {
+            data: indexBufferArrayBuffer,
+            usage: GPUBufferUsage.INDEX,
+        });
+
+        const gpuObjects = { vertexBuffer, indexBuffer };
+        this.gpuObjects.set(mesh, gpuObjects);
+        return gpuObjects;
     }
 
     /**
@@ -159,22 +210,27 @@ export class RinzlerRenderer extends BaseRenderer {
     }
 
     prepareImage(image, isSRGB = false, mipmap = true) {
-        if (!mipmap) {
-            return super.prepareImage(image, isSRGB);
-        }
         if (this.gpuObjects.has(image)) {
             return this.gpuObjects.get(image);
         }
 
         const size = [image.width, image.height];
 
-        const gpuTexture = WebGPU.createTexture(this.device, {
-            source: image,
-            mipLevelCount: mipLevelCount(size),
-            format: isSRGB ? "rgba8unorm-srgb" : "rgba8unorm",
-        });
+        let gpuTexture;
+        if (!mipmap) {
+            gpuTexture = WebGPU.createTexture(this.device, {
+                source: image,
+                format: isSRGB ? "rgba8unorm-srgb" : "rgba8unorm",
+            });
+        } else {
+            gpuTexture = WebGPU.createTexture(this.device, {
+                source: image,
+                mipLevelCount: mipLevelCount(size),
+                format: isSRGB ? "rgba8unorm-srgb" : "rgba8unorm",
+            });
 
-        generateMipmaps2D(this.device, gpuTexture);
+            generateMipmaps2D(this.device, gpuTexture);
+        }
 
         const gpuObjects = { gpuTexture };
         this.gpuObjects.set(image, gpuObjects);
@@ -237,28 +293,26 @@ export class RinzlerRenderer extends BaseRenderer {
 
     /**
      * @param {Node} scene
-     * @param {Node} camera
+     * @param {RenderTarget} render_target
      */
-    render(scene, camera) {
-        if (
-            this.depthTexture.width !== this.canvas.width ||
-            this.depthTexture.height !== this.canvas.height
-        ) {
-            this.recreateDepthTexture();
-        }
+    render(scene, render_target) {
+        render_target.maybeRecreateDepthTexture();
+        this.render_target = render_target;
 
         const encoder = this.device.createCommandEncoder();
         this.renderPass = encoder.beginRenderPass({
             colorAttachments: [
                 {
-                    view: this.context.getCurrentTexture().createView(),
+                    view: this.render_target.context
+                        .getCurrentTexture()
+                        .createView(),
                     //clearValue: [1, 1, 1, 1],
                     loadOp: "clear",
                     storeOp: "store",
                 },
             ],
             depthStencilAttachment: {
-                view: this.depthTexture.createView(),
+                view: this.render_target.depthTexture.createView(),
                 depthClearValue: 1,
                 depthLoadOp: "clear",
                 depthStoreOp: "discard",
@@ -266,9 +320,10 @@ export class RinzlerRenderer extends BaseRenderer {
         });
         this.renderPass.setPipeline(this.pipeline);
 
-        const cameraComponent = camera.getComponentOfType(Camera);
-        const viewMatrix = getGlobalViewMatrix(camera);
-        const projectionMatrix = getProjectionMatrix(camera);
+        const cameraComponent =
+            this.render_target.camera.getComponentOfType(Camera);
+        const viewMatrix = getGlobalViewMatrix(this.render_target.camera);
+        const projectionMatrix = getProjectionMatrix(this.render_target.camera);
         const { cameraUniformBuffer, cameraBindGroup } =
             this.prepareCamera(cameraComponent);
         this.device.queue.writeBuffer(cameraUniformBuffer, 0, viewMatrix);
@@ -283,6 +338,7 @@ export class RinzlerRenderer extends BaseRenderer {
 
         this.renderPass.end();
         this.device.queue.submit([encoder.finish()]);
+        this.render_target = null;
     }
 
     /**

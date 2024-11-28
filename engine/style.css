@@ -19,6 +19,11 @@ html {
     height: 100%;
 }
 
+.halfscreen {
+    width: 50%;
+    height: 100%;
+}
+
 .overlay {
     position: fixed;
     left: 0;
