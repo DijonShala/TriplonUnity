@@ -9,24 +9,6 @@ await loader.load(new URL("../../assets/arena.gltf", import.meta.url));
 
 export const arena = loader.loadScene(0);
 
-// disable mipmaps of hills due to phantom arrows
-arena
-    .filter((node) => node.name.includes("hill"))
-    .forEach(
-        (node) =>
-            (node.getComponentOfType(
-                Model,
-            ).primitives[0].material.baseTexture.mipmap = false),
-    );
-arena
-    .filter((node) => node.name.includes("edition"))
-    .forEach(
-        (node) =>
-            (node.getComponentOfType(
-                Model,
-            ).primitives[0].material.baseTexture.mipmap = false),
-    );
-
 // connect physics with arena
 
 arena
