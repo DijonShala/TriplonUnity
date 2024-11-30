@@ -1,4 +1,5 @@
 + index.html
++ favicon*
 + src
 + src/**
 + engine
@@ -6,8 +7,8 @@
 + extern
 + extern/dat_gui
 + extern/dat_gui/*
-+ extern/rapier3d
-+ extern/rapier3d/*
++ extern/rapier3d-compat
++ extern/rapier3d-compat/*
 + extern/glm
 + extern/glm/*
 + assets
