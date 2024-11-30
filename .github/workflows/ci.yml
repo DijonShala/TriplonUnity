@@ -1,0 +1,54 @@
+name: CI/CD
+
+concurrency: preview-${{ github.ref }}
+
+on:
+    push:
+        branches: ["main"]
+    pull_request:
+        types:
+            - opened
+            - reopened
+            - synchronize
+            - closed
+
+permissions:
+    contents: write
+    pull-requests: write
+
+jobs:
+    dist:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: extractions/setup-just@v2
+            - name: Package
+              run: |
+                  just dist
+                  rm dist/Triplon.zip
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: Triplon
+                  path: dist
+
+    # Deployment job
+    deploy:
+        runs-on: ubuntu-latest
+        needs: dist
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/download-artifact@v4
+              with:
+                  name: Triplon
+                  path: dist
+            - uses: JamesIves/github-pages-deploy-action@v4
+              if: github.event_name != 'pull_request'
+              with:
+                  folder: dist
+                  force: false
+                  clean-exclude: pr-preview/
+            - name: Deploy preview
+              if: github.event_name == 'pull_request'
+              uses: rossjrw/pr-preview-action@v1
+              with:
+                  source-dir: dist
