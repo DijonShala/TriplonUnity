@@ -15,5 +15,7 @@
 + assets/*.bin
 + assets/*.gltf
 + assets/*.svg
++ assets/*.opus
++ assets/*.ogg
 + assets/edition.png
 - **
