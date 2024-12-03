@@ -49,19 +49,28 @@ export class Body {
         //.setCcdEnabled(false);
 
         let rigidBody = world.createRigidBody(rigidBodyDesc);
-        let colliders = primitives.map((primitive) =>
-            world.createCollider(
-                RAPIER.ColliderDesc.trimesh(
+        let colliders = primitives.map((primitive) => {
+            let col_desc;
+            if (type != "player") {
+                col_desc = RAPIER.ColliderDesc.trimesh(
                     new Float32Array(
                         primitive.mesh.vertices.flatMap(
                             (vertex) => vertex.position,
                         ),
                     ),
                     new Uint32Array(primitive.mesh.indices),
-                ).setSensor(type == "wall"),
-                rigidBody,
-            ),
-        );
+                ).setSensor(type == "wall");
+            } else {
+                col_desc = RAPIER.ColliderDesc.convexHull(
+                    new Float32Array(
+                        primitive.mesh.vertices.flatMap(
+                            (vertex) => vertex.position,
+                        ),
+                    ),
+                );
+            }
+            return world.createCollider(col_desc, rigidBody);
+        });
         return new Body(rigidBody, colliders);
     }
 

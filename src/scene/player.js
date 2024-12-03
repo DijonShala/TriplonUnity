@@ -57,8 +57,7 @@ export class Player extends Node {
 
         // HACK physique to make it work like we want
 
-        // if locked rotations then transform rotation used for curving only in rendering
-        // this.body.rigidBody.setEnabledRotations(false, true, false, true);
+        // we use those colliders only for shape
         for (let i = 0; i < this.body.rigidBody.numColliders(); i++) {
             const collider = this.body.rigidBody.collider(i);
             /*collider.setMassProperties(
@@ -68,19 +67,36 @@ export class Player extends Node {
                 new Quaternion(0, 0, 0, 1),
             );*/
 
-            //collider.setDensity(0.5);
+            collider.setDensity(0);
         }
 
         // make cycle more stable by adding wights at the bottom
         world.createCollider(
-            RAPIER.ColliderDesc.cuboid(0.1, 0.1, 0.1).setMass(100),
+            RAPIER.ColliderDesc.cuboid(0.1, 0.1, 0.001)
+                .setMass(100)
+                .setFriction(0),
             this.body.rigidBody,
         );
         world.createCollider(
-            RAPIER.ColliderDesc.cuboid(0.1, 0.1, 0.1)
+            RAPIER.ColliderDesc.cuboid(0.1, 0.1, 0.001)
                 .setTranslation(7, 0, 0)
+                .setMass(100)
+                .setFriction(0),
+            this.body.rigidBody,
+        );
+        /*
+        world.createCollider(
+            RAPIER.ColliderDesc.ball(1.5)
+                .setTranslation(0, 1.5, 0)
                 .setMass(100),
             this.body.rigidBody,
         );
+        world.createCollider(
+            RAPIER.ColliderDesc.ball(1.5)
+                .setTranslation(7, 1.5, 0)
+                .setMass(100),
+            this.body.rigidBody,
+        );
+        */
     }
 }

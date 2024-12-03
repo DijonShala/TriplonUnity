@@ -145,6 +145,11 @@ export class PlayerController {
         let steer =
             (this.keys[this.key_controls.left] ? 1 : 0) -
             (this.keys[this.key_controls.right] ? 1 : 0);
+        if (steer != 0) {
+            this.body.rigidBody.setAngularDamping(10);
+        } else {
+            this.body.rigidBody.setAngularDamping(0);
+        }
         let steering = steer_power * steer;
         this.controller.setWheelSteering(0, steering);
         this.controller.setWheelSteering(1, steering);
