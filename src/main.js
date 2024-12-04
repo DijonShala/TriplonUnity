@@ -7,7 +7,7 @@ import { RenderTarget } from "./renderer/RenderTarget.js";
 import { KeyControls } from "./PlayerController.js";
 //import { dbgcamera } from "./scene/dbgcamera.js";
 
-const renderer = new RinzlerRenderer();
+export const renderer = new RinzlerRenderer();
 await renderer.initialize();
 
 // p1 player is hardcoded because it's always needed
@@ -44,7 +44,7 @@ function add_p2() {
         ),
     );
 }
-//add_p2();
+add_p2();
 
 // uncomment to enable dbg camera
 

@@ -147,6 +147,27 @@ export class RinzlerRenderer {
         this.gpuObjects.set(mesh, gpuObjects);
         return gpuObjects;
     }
+    
+    prepareTrail(mesh) {
+        const vertexBufferArrayBuffer = createVertexBuffer(
+            mesh.vertices,
+            vertexBufferLayout,
+        );
+        const vertexBuffer = WebGPU.createBuffer(this.device, {
+            data: vertexBufferArrayBuffer,
+            usage: GPUBufferUsage.VERTEX,
+        });
+
+        const indexBufferArrayBuffer = new Uint32Array(mesh.indices).buffer;
+        const indexBuffer = WebGPU.createBuffer(this.device, {
+            data: indexBufferArrayBuffer,
+            usage: GPUBufferUsage.INDEX,
+        });
+
+        const gpuObjects = { vertexBuffer, indexBuffer };
+        this.gpuObjects.set(mesh, gpuObjects);
+    }
+
 
     /**
      * @param {Node} node
@@ -390,7 +411,6 @@ export class RinzlerRenderer {
             new Float32Array(primitive.material.baseFactor),
         );
         this.renderPass.setBindGroup(2, materialBindGroup);
-
         const { vertexBuffer, indexBuffer } = this.prepareMesh(
             primitive.mesh,
             vertexBufferLayout,

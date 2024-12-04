@@ -5,6 +5,7 @@ import { Body } from "../Body.js";
 import { KeyControls, PlayerController } from "../PlayerController.js";
 import { cycle as c1, cycle2 as c2 } from "./cycle.js";
 import { Vector3, Quaternion, world, RAPIER } from "../rapier.js";
+import { Trail } from "./trail.js";
 
 export class Player extends Node {
     /**
@@ -34,6 +35,7 @@ export class Player extends Node {
                 rotation: quat.create().rotateY(Math.PI / 2),
             }),
         );
+        
 
         // hide disc
         this.disc.hidden = true;
@@ -44,7 +46,7 @@ export class Player extends Node {
         // location of camera with respect of cycle
         this.camera.addComponent(
             new Transform({
-                translation: [20, 10, 0],
+                translation: [40, 10, 0],
                 rotation: quat.create().rotateY(Math.PI / 2),
             }),
         );
@@ -54,6 +56,12 @@ export class Player extends Node {
         this.cycle.addComponent(this.body);
         // add controller
         this.cycle.addComponent(new PlayerController(this.body, key_controls));
+        //add trail
+        //get color to use for trail
+        const color = this.cycle.components[0].primitives[2].material.baseFactor;
+        let t = new Trail(`trail_${this.name}`,color);
+        this.addChild(t);
+        this.trail = this.children[1];
 
         // HACK physique to make it work like we want
 
@@ -61,7 +69,7 @@ export class Player extends Node {
         for (let i = 0; i < this.body.rigidBody.numColliders(); i++) {
             const collider = this.body.rigidBody.collider(i);
             /*collider.setMassProperties(
-                100,
+                100,    
                 new Vector3(0, 0, 0),
                 new Vector3(0, 0, 0),
                 new Quaternion(0, 0, 0, 1),
