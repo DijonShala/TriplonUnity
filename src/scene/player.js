@@ -35,7 +35,6 @@ export class Player extends Node {
                 rotation: quat.create().rotateY(Math.PI / 2),
             }),
         );
-        
 
         // hide disc
         this.disc.hidden = true;
@@ -58,8 +57,9 @@ export class Player extends Node {
         this.cycle.addComponent(new PlayerController(this.body, key_controls));
         //add trail
         //get color to use for trail
-        const color = this.cycle.components[0].primitives[2].material.baseFactor;
-        let t = new Trail(`trail_${this.name}`,color);
+        const color =
+            this.cycle.components[0].primitives[2].material.baseFactor;
+        let t = new Trail(`trail_${this.name}`, color);
         this.addChild(t);
         this.trail = this.children[1];
 

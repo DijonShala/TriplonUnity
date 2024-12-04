@@ -7,7 +7,7 @@ import {
     Vertex,
 } from "../../engine/core.js";
 import { Body } from "../Body.js";
-import {vec3, mat4} from "../../extern/glm/index.js"
+import { vec3, mat4 } from "../../extern/glm/index.js";
 import { world, RAPIER } from "../rapier.js";
 import { renderer } from "../main.js";
 
@@ -20,7 +20,9 @@ export class Trail extends Node {
         const mesh = new Mesh();
         mesh.name = "trail";
         this.body = [];
-        this.body.rigidBody = world.createRigidBody( new RAPIER.RigidBodyDesc(RAPIER.RigidBodyType.Fixed));
+        this.body.rigidBody = world.createRigidBody(
+            new RAPIER.RigidBodyDesc(RAPIER.RigidBodyType.Fixed),
+        );
         this.body.colliders = [];
 
         this.addComponent(
@@ -38,8 +40,8 @@ export class Trail extends Node {
         );
 
         this.addComponent({
-            update : this.update.bind(this)
-        });  
+            update: this.update.bind(this),
+        });
     }
 
     // Move update function out of addComponent for clarity
@@ -62,10 +64,13 @@ export class Trail extends Node {
         const c = [8.69, 2.8, -0.1];
         vec3.transformMat4(a, a, matrika);
         vec3.transformMat4(c, c, matrika);
-        
-        
 
-        if(ix >= 4 && ((vec3.distance(a,mesh.vertices[ix-4].position) <= dist) || (vec3.distance(c, mesh.vertices[ix-2]) <= dist))) {// if left or right distance is smaller than threshold do not proceed
+        if (
+            ix >= 4 &&
+            (vec3.distance(a, mesh.vertices[ix - 4].position) <= dist ||
+                vec3.distance(c, mesh.vertices[ix - 2]) <= dist)
+        ) {
+            // if left or right distance is smaller than threshold do not proceed
             return;
         }
 
@@ -79,19 +84,18 @@ export class Trail extends Node {
         mesh.vertices.push(new Vertex({ position: b }));
         mesh.vertices.push(new Vertex({ position: c }));
         mesh.vertices.push(new Vertex({ position: d }));
-        ix += 4;  
+        ix += 4;
         // Add triangles
-        if(ix == 4){
-            mesh.indices.push(0,1,2,1,2,3);
-        }
+        if (ix == 4) {
+            mesh.indices.push(0, 1, 2, 1, 2, 3);
+        } else {
         /*else if( ix == x) { // change to a multiple of 4 of how many points you want to be remebered for trace
-        *        mesh.vertices.shift();     // deletion of trail for bigger than x vertices
-        *        mesh.vertices.shift();
-        *        mesh.vertices.shift();
-        *        mesh.vertices.shift();
-        *}
-        */
-        else {
+         *        mesh.vertices.shift();     // deletion of trail for bigger than x vertices
+         *        mesh.vertices.shift();
+         *        mesh.vertices.shift();
+         *        mesh.vertices.shift();
+         *}
+         */
             mesh.indices.push(ix - 8, ix - 7, ix - 4, ix - 7, ix - 4, ix - 3);
             mesh.indices.push(ix - 8, ix - 6, ix - 4, ix - 6, ix - 4, ix - 2);
             mesh.indices.push(ix - 6, ix - 5, ix - 2, ix - 5, ix - 2, ix - 1);
@@ -100,22 +104,21 @@ export class Trail extends Node {
 
         renderer.prepareTrail(mesh);
 
-        const vertices = mesh.vertices.flatMap((vertex, ix, arr) => 
-            ix >= arr.length - 8 ? vertex.position : []
+        const vertices = mesh.vertices.flatMap((vertex, ix, arr) =>
+            ix >= arr.length - 8 ? vertex.position : [],
         );
 
-        const indices = mesh.indices.length > 6 
-                ? mesh.indices.slice(6, 30)
-                : mesh.indices;
+        const indices =
+            mesh.indices.length > 6 ? mesh.indices.slice(6, 30) : mesh.indices;
 
-        const collider =  world.createCollider(
-                RAPIER.ColliderDesc.trimesh(
-                    new Float32Array(vertices), 
-                    new Uint32Array(indices)
-                ).setSensor(true),
-                this.body.rigidBody
+        const collider = world.createCollider(
+            RAPIER.ColliderDesc.trimesh(
+                new Float32Array(vertices),
+                new Uint32Array(indices),
+            ).setSensor(true),
+            this.body.rigidBody,
         );
-        
+
         this.body.colliders.push(collider);
     }
 }

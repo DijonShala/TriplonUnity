@@ -147,7 +147,7 @@ export class RinzlerRenderer {
         this.gpuObjects.set(mesh, gpuObjects);
         return gpuObjects;
     }
-    
+
     prepareTrail(mesh) {
         const vertexBufferArrayBuffer = createVertexBuffer(
             mesh.vertices,
@@ -167,7 +167,6 @@ export class RinzlerRenderer {
         const gpuObjects = { vertexBuffer, indexBuffer };
         this.gpuObjects.set(mesh, gpuObjects);
     }
-
 
     /**
      * @param {Node} node
