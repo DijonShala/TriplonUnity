@@ -1,3 +1,5 @@
 !**/*.{js,ts,html,css,json}
 extern
 dist
+.vscode
+*.gltf

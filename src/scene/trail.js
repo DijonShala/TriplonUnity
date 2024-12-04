@@ -89,13 +89,13 @@ export class Trail extends Node {
         if (ix == 4) {
             mesh.indices.push(0, 1, 2, 1, 2, 3);
         } else {
-        /*else if( ix == x) { // change to a multiple of 4 of how many points you want to be remebered for trace
-         *        mesh.vertices.shift();     // deletion of trail for bigger than x vertices
-         *        mesh.vertices.shift();
-         *        mesh.vertices.shift();
-         *        mesh.vertices.shift();
-         *}
-         */
+            /*else if( ix == x) { // change to a multiple of 4 of how many points you want to be remebered for trace
+             *        mesh.vertices.shift();     // deletion of trail for bigger than x vertices
+             *        mesh.vertices.shift();
+             *        mesh.vertices.shift();
+             *        mesh.vertices.shift();
+             *}
+             */
             mesh.indices.push(ix - 8, ix - 7, ix - 4, ix - 7, ix - 4, ix - 3);
             mesh.indices.push(ix - 8, ix - 6, ix - 4, ix - 6, ix - 4, ix - 2);
             mesh.indices.push(ix - 6, ix - 5, ix - 2, ix - 5, ix - 2, ix - 1);

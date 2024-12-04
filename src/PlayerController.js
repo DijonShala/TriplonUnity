@@ -3,6 +3,7 @@
 import { quat, vec3, mat4 } from "../extern/glm/index.js";
 
 import { Body } from "./Body.js";
+import { Player } from "./scene/player.js";
 import { Quaternion, Vector3, world } from "./rapier.js";
 
 export class KeyControls {
@@ -54,6 +55,9 @@ export class PlayerController {
     constructor(body, key_controls) {
         this.body = body;
         this.controller = world.createVehicleController(body.rigidBody);
+        this.boost_available = false;
+        this.boost_timer = 0;
+        this.boost_duration = 2; //2 seconds
         // levo desno;
         const axel_dir = new Vector3(0, 0, -1);
         const suspension_direction = new Vector3(0, -1, 0);
@@ -132,11 +136,23 @@ export class PlayerController {
         // TODO: boost
         const engine_power = 200;
         const steer_power = Math.PI / 12;
+        const boost_multiplier = 3;
         // TODO: no stopping
         let forward =
             (this.keys[this.key_controls.up] ? 1 : 0) -
             (this.keys[this.key_controls.down] ? 1 : 0);
         let force = engine_power * forward;
+        if (this.keys[this.key_controls.boost] && this.boost_available) {
+            // console.log("Boost activated");
+            force *= boost_multiplier;
+            this.boost_timer += dt;
+            if (this.boost_timer >= this.boost_duration) {
+                this.boost_available = false;
+                //TODO: this.player.disc.hidden=true;
+                this.boost_timer = 0;
+                console.log("Boost ended");
+            }
+        }
         this.controller.setWheelEngineForce(0, force);
         this.controller.setWheelEngineForce(1, force);
         this.controller.setWheelEngineForce(2, force);

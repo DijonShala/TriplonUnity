@@ -1,13 +1,16 @@
-import { vec3 } from '../../extern/glm/index.js';
-import { Transform } from '../core.js';
+import { vec3 } from "../../extern/glm/index.js";
+import { Transform } from "../core.js";
 
 export class TranslateAnimator {
-    constructor(node, {
-        amplitude = 1,
-        frequency = 1, // Number of oscillations per second
-        startTime = 0,
-        loop = true,
-    } = {}) {
+    constructor(
+        node,
+        {
+            amplitude = 1,
+            frequency = 1, // Number of oscillations per second
+            startTime = 0,
+            loop = true,
+        } = {},
+    ) {
         this.node = node;
         this.amplitude = amplitude;
         this.frequency = frequency;
@@ -41,7 +44,8 @@ export class TranslateAnimator {
             }
         }
 
-        const offsetY = Math.sin((elapsed / loopTime) * Math.PI * 2) * this.amplitude;
+        const offsetY =
+            Math.sin((elapsed / loopTime) * Math.PI * 2) * this.amplitude;
 
         this.updateNode(offsetY);
     }
@@ -50,7 +54,11 @@ export class TranslateAnimator {
         const transform = this.node.getComponentOfType(Transform);
         if (transform) {
             const originalPosition = transform.translation;
-            transform.translation = vec3.fromValues(originalPosition[0], offsetY, originalPosition[2]);
+            transform.translation = vec3.fromValues(
+                originalPosition[0],
+                offsetY,
+                originalPosition[2],
+            );
         }
     }
 }
