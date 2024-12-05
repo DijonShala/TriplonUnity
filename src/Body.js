@@ -2,7 +2,7 @@
 import { getLocalModelMatrix } from "../engine/core/SceneUtils.js";
 import { Model, Transform } from "../engine/core.js";
 import { mat4, quat, vec3 } from "../extern/glm/index.js";
-import { RAPIER, RigidBody, world } from "./rapier.js";
+import { Quaternion, RAPIER, RigidBody, Vector3, world } from "./rapier.js";
 
 export class Body {
     /**
@@ -83,11 +83,31 @@ export class Body {
     }
 
     /**
+     * @param {Readonly<import("../extern/glm/index.js").QuatLike>} rotation
+     */
+    set rotation(rotation) {
+        this.rigidBody.setRotation(
+            new Quaternion(rotation[0], rotation[1], rotation[2], rotation[3]),
+            true,
+        );
+    }
+
+    /**
      * @returns {Readonly<import("../extern/glm/index.js").Vec3Like>}
      */
     get translation() {
         let translation = this.rigidBody.translation();
         return [translation.x, translation.y, translation.z];
+    }
+
+    /**
+     * @param {Readonly<import("../extern/glm/index.js").Vec3Like>} translation
+     */
+    set translation(translation) {
+        this.rigidBody.setTranslation(
+            new Vector3(translation[0], translation[1], translation[2]),
+            true,
+        );
     }
 
     get matrix() {
