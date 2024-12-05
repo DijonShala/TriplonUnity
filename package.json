@@ -12,6 +12,8 @@
         "prettier": "3.3.3"
     },
     "scripts": {
-        "fmt": "prettier . --write"
+        "fmt": "prettier . --write",
+        "check-fmt": "prettier . --check",
+        "check-ts": "tsc --noEmit"
     }
 }

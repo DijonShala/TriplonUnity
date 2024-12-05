@@ -17,6 +17,13 @@ permissions:
     pull-requests: write
 
 jobs:
+    lint:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - run: npm i
+            - run: npm run check-ts
+            - run: npm run check-fmt
     dist:
         runs-on: ubuntu-latest
         steps:
