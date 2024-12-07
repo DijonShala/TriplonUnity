@@ -4,13 +4,16 @@ import { Model, Transform } from "../engine/core.js";
 import { mat4, quat, vec3 } from "../extern/glm/index.js";
 import { Quaternion, RAPIER, RigidBody, Vector3, world } from "./rapier.js";
 
-export class Body {
+export class Body extends Transform {
     /**
      *
      * @param {RigidBody} rigidBody
      * @param {RAPIER.Collider[]} colliders
      */
     constructor(rigidBody, colliders) {
+        super();
+        delete this.rotation;
+        delete this.translation;
         this.rigidBody = rigidBody;
         this.colliders = colliders;
     }
@@ -75,7 +78,7 @@ export class Body {
     }
 
     /**
-     * @returns {Readonly<import("../extern/glm/index.js").QuatLike>}
+     * @returns {import("../extern/glm/index.js").QuatLike}
      */
     get rotation() {
         let rotation = this.rigidBody.rotation();
@@ -83,7 +86,7 @@ export class Body {
     }
 
     /**
-     * @param {Readonly<import("../extern/glm/index.js").QuatLike>} rotation
+     * @param {import("../extern/glm/index.js").QuatLike} rotation
      */
     set rotation(rotation) {
         this.rigidBody.setRotation(
@@ -93,7 +96,7 @@ export class Body {
     }
 
     /**
-     * @returns {Readonly<import("../extern/glm/index.js").Vec3Like>}
+     * @returns {import("../extern/glm/index.js").Vec3Like}
      */
     get translation() {
         let translation = this.rigidBody.translation();
@@ -101,21 +104,12 @@ export class Body {
     }
 
     /**
-     * @param {Readonly<import("../extern/glm/index.js").Vec3Like>} translation
+     * @param {import("../extern/glm/index.js").Vec3Like} translation
      */
     set translation(translation) {
         this.rigidBody.setTranslation(
             new Vector3(translation[0], translation[1], translation[2]),
             true,
-        );
-    }
-
-    get matrix() {
-        return mat4.fromRotationTranslationScale(
-            mat4.create(),
-            this.rotation,
-            this.translation,
-            [1, 1, 1],
         );
     }
 }

@@ -15,12 +15,42 @@ export class Transform {
         scale = [1, 1, 1],
         matrix,
     } = {}) {
-        this.rotation = rotation;
-        this.translation = translation;
+        /** @type{import("../../extern/glm/index.js").QuatLike} */
+        this._rotation = rotation;
+        /** @type{import("../../extern/glm/index.js").Vec3Like} */
+        this._translation = translation;
         this.scale = scale;
         if (matrix) {
             this.matrix = matrix;
         }
+    }
+
+    /**
+     * @returns {import("../../extern/glm/index.js").QuatLike}
+     */
+    get rotation() {
+        return this._rotation;
+    }
+
+    /**
+     * @param {import("../../extern/glm/index.js").QuatLike} rotation
+     */
+    set rotation(rotation) {
+        this._rotation = rotation;
+    }
+
+    /**
+     * @returns {import("../../extern/glm/index.js").Vec3Like}
+     */
+    get translation() {
+        return this._translation;
+    }
+
+    /**
+     * @param {import("../../extern/glm/index.js").Vec3Like} translation
+     */
+    set translation(translation) {
+        this._translation = translation;
     }
 
     get matrix() {
