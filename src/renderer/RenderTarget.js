@@ -21,8 +21,13 @@ export class RenderTarget {
          */
         this.context = this.canvas.getContext("webgpu");
         this.device = device;
+        // this is not ideal but we assume this is in sync with renderer
         const format = navigator.gpu.getPreferredCanvasFormat();
-        this.context.configure({ device, format, alphaMode: "premultiplied" });
+        this.context.configure({
+            device,
+            format,
+            alphaMode: "premultiplied",
+        });
         this.maybeRecreateDepthTexture(true);
         this.resize_system = new ResizeSystem({
             canvas,

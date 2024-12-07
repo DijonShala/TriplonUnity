@@ -11,7 +11,6 @@ import {
     Material,
     Sampler,
     Primitive,
-    Model,
     Mesh,
 } from "../../engine/core.js";
 
@@ -28,6 +27,10 @@ import {
 } from "../../engine/WebGPUMipmaps.js";
 import { createVertexBuffer } from "../../engine/core/VertexUtils.js";
 import { RenderTarget } from "./RenderTarget.js";
+
+/** Workaround Firefox bug */
+const FFfix = navigator.userAgent.toLowerCase().includes("firefox");
+if (FFfix) console.warn("Firefox workaround is enabled");
 
 /**
  * @type {GPUVertexBufferLayout}
@@ -51,6 +54,50 @@ const vertexBufferLayout = {
     ],
 };
 
+/**
+ * @param {GPUDevice} device
+ * @param {GPUShaderModule} module
+ * @param {boolean} isOpaque
+ * @param {GPUPipelineLayout} layout
+ */
+async function createRenderPipelineAsync(device, layout, module, isOpaque) {
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    /**
+     * @type {GPUBlendState?}
+     */
+    let blend = undefined;
+    if (!isOpaque) {
+        blend = {
+            color: {
+                operation: "add",
+                srcFactor: "one",
+                dstFactor: "one-minus-src-alpha",
+            },
+            alpha: {
+                operation: "add",
+                srcFactor: "src-alpha",
+                dstFactor: "one-minus-src-alpha",
+            },
+        };
+    }
+    return await device.createRenderPipelineAsync({
+        layout,
+        vertex: {
+            module,
+            buffers: [vertexBufferLayout],
+        },
+        fragment: {
+            module,
+            targets: [{ format, blend }],
+        },
+        depthStencil: {
+            format: "depth24plus",
+            depthWriteEnabled: isOpaque,
+            depthCompare: "less",
+        },
+    });
+}
+
 export class RinzlerRenderer {
     constructor() {
         this.gpuObjects = new WeakMap();
@@ -59,48 +106,71 @@ export class RinzlerRenderer {
     async initialize() {
         const adapter = await navigator.gpu.requestAdapter();
         const device = await adapter.requestDevice();
-        const format = navigator.gpu.getPreferredCanvasFormat();
 
         /**
          * @type {GPUDevice}
          * @public
          */
         this.device = device;
-        /**
-         * @type {GPUTextureFormat}
-         * @public
-         */
-        this.format = format;
-
-        /**
-         * @type {RenderTarget?}
-         * @public
-         */
-        this.render_target = null;
 
         const code = await fetch(
             new URL("RinzlerRenderer.wgsl", import.meta.url),
         ).then((response) => response.text());
-        const module = this.device.createShaderModule({ code });
+        const module = device.createShaderModule({ code });
 
-        this.pipeline = await this.device.createRenderPipelineAsync({
-            layout: "auto",
-            vertex: {
-                module,
-                buffers: [vertexBufferLayout],
-            },
-            fragment: {
-                module,
-                targets: [{ format: this.format }],
-            },
-            depthStencil: {
-                format: "depth24plus",
-                depthWriteEnabled: true,
-                depthCompare: "less",
-            },
+        // create layouts (we need explicit layouts for reuse in different passes)
+        this.bgl0 = device.createBindGroupLayout({
+            label: "Camera",
+            entries: [
+                {
+                    binding: 0,
+                    visibility: GPUShaderStage.VERTEX,
+                    buffer: {},
+                },
+            ],
         });
+        this.bgl1 = device.createBindGroupLayout({
+            label: "Model",
+            entries: [
+                {
+                    binding: 0,
+                    visibility: GPUShaderStage.FRAGMENT | GPUShaderStage.VERTEX,
+                    buffer: {},
+                },
+            ],
+        });
+        this.bgl2 = device.createBindGroupLayout({
+            label: "Material",
+            entries: [
+                {
+                    binding: 0,
+                    visibility: GPUShaderStage.FRAGMENT | GPUShaderStage.VERTEX,
+                    buffer: {},
+                },
+                {
+                    binding: 1,
+                    visibility: GPUShaderStage.FRAGMENT | GPUShaderStage.VERTEX,
+                    texture: {},
+                },
+                {
+                    binding: 2,
+                    visibility: GPUShaderStage.FRAGMENT | GPUShaderStage.VERTEX,
+                    sampler: {},
+                },
+            ],
+        });
+        const pipeline_layout = device.createPipelineLayout({
+            bindGroupLayouts: [this.bgl0, this.bgl1, this.bgl2],
+        });
+
+        const pipelines = await Promise.all([
+            createRenderPipelineAsync(device, pipeline_layout, module, true),
+            createRenderPipelineAsync(device, pipeline_layout, module, false),
+        ]);
+        this.opaque_pipeline = pipelines[0];
+        this.blend_pipeline = pipelines[1];
+
         // dummy texture used for textureless meshes
-        // https://github.com/gpuweb/gpuweb/issues/851
         this.dummy_tex = this.prepareDummyTexture();
     }
 
@@ -182,7 +252,7 @@ export class RinzlerRenderer {
         });
 
         const modelBindGroup = this.device.createBindGroup({
-            layout: this.pipeline.getBindGroupLayout(1),
+            layout: this.bgl1,
             entries: [{ binding: 0, resource: { buffer: modelUniformBuffer } }],
         });
 
@@ -201,11 +271,14 @@ export class RinzlerRenderer {
 
         const cameraUniformBuffer = this.device.createBuffer({
             size: 128,
-            usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+            usage:
+                GPUBufferUsage.UNIFORM |
+                GPUBufferUsage.COPY_DST |
+                GPUBufferUsage.VERTEX,
         });
 
         const cameraBindGroup = this.device.createBindGroup({
-            layout: this.pipeline.getBindGroupLayout(0),
+            layout: this.bgl0,
             entries: [
                 { binding: 0, resource: { buffer: cameraUniformBuffer } },
             ],
@@ -216,6 +289,9 @@ export class RinzlerRenderer {
         return gpuObjects;
     }
 
+    /**
+     * Creates dummy texture with one white pixel
+     */
     prepareDummyTexture() {
         let dummy_data = new Uint8Array([255, 255, 255, 255]);
         const gpuTexture = WebGPU.createTextureFromData(this.device, {
@@ -293,12 +369,14 @@ export class RinzlerRenderer {
         }
 
         const materialUniformBuffer = this.device.createBuffer({
-            size: 16,
+            size:
+                4 * Float32Array.BYTES_PER_ELEMENT + // vec4f
+                4 * Float32Array.BYTES_PER_ELEMENT, // f32
             usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
         });
 
         const materialBindGroup = this.device.createBindGroup({
-            layout: this.pipeline.getBindGroupLayout(2),
+            layout: this.bgl2,
             entries: [
                 { binding: 0, resource: { buffer: materialUniformBuffer } },
                 { binding: 1, resource: baseTexture.gpuTexture.createView() },
@@ -317,33 +395,11 @@ export class RinzlerRenderer {
      */
     render(scene, render_target) {
         render_target.maybeRecreateDepthTexture();
-        this.render_target = render_target;
 
-        const encoder = this.device.createCommandEncoder();
-        this.renderPass = encoder.beginRenderPass({
-            colorAttachments: [
-                {
-                    view: this.render_target.context
-                        .getCurrentTexture()
-                        .createView(),
-                    //clearValue: [1, 1, 1, 1],
-                    loadOp: "clear",
-                    storeOp: "store",
-                },
-            ],
-            depthStencilAttachment: {
-                view: this.render_target.depthTexture.createView(),
-                depthClearValue: 1,
-                depthLoadOp: "clear",
-                depthStoreOp: "discard",
-            },
-        });
-        this.renderPass.setPipeline(this.pipeline);
-
-        const cameraComponent =
-            this.render_target.camera.getComponentOfType(Camera);
-        const viewMatrix = getGlobalViewMatrix(this.render_target.camera);
-        const projectionMatrix = getProjectionMatrix(this.render_target.camera);
+        // prepare camera bindgroup (this is same for both passes)
+        const cameraComponent = render_target.camera.getComponentOfType(Camera);
+        const viewMatrix = getGlobalViewMatrix(render_target.camera);
+        const projectionMatrix = getProjectionMatrix(render_target.camera);
         const { cameraUniformBuffer, cameraBindGroup } =
             this.prepareCamera(cameraComponent);
         this.device.queue.writeBuffer(cameraUniformBuffer, 0, viewMatrix);
@@ -352,20 +408,74 @@ export class RinzlerRenderer {
             64,
             projectionMatrix,
         );
-        this.renderPass.setBindGroup(0, cameraBindGroup);
 
-        this.renderNode(scene);
+        // OPAQUE PASS
+        {
+            const encoder = this.device.createCommandEncoder();
+            this.renderPass = encoder.beginRenderPass({
+                colorAttachments: [
+                    {
+                        view: render_target.context
+                            .getCurrentTexture()
+                            .createView(),
+                        //clearValue: [1, 1, 1, 1],
+                        loadOp: "clear",
+                        storeOp: "store",
+                    },
+                ],
+                depthStencilAttachment: {
+                    view: render_target.depthTexture.createView(),
+                    depthClearValue: 1,
+                    depthLoadOp: "clear",
+                    depthStoreOp: "store",
+                },
+            });
+            this.renderPass.setPipeline(this.opaque_pipeline);
+            this.renderPass.setBindGroup(0, cameraBindGroup);
 
-        this.renderPass.end();
-        this.device.queue.submit([encoder.finish()]);
-        this.render_target = null;
+            this.renderNode(scene, true);
+
+            this.renderPass.end();
+            this.device.queue.submit([encoder.finish()]);
+        }
+
+        // BLEND PASS
+        {
+            const encoder = this.device.createCommandEncoder();
+            this.renderPass = encoder.beginRenderPass({
+                colorAttachments: [
+                    {
+                        view: render_target.context
+                            .getCurrentTexture()
+                            .createView(),
+                        loadOp: "load", // reuse data from previous pass
+                        storeOp: "store",
+                    },
+                ],
+                depthStencilAttachment: {
+                    view: render_target.depthTexture.createView(),
+                    // in BLEND pass we do not need to write results of depth pass
+                    depthReadOnly: FFfix ? undefined : true,
+                    depthLoadOp: FFfix ? "load" : undefined,
+                    depthStoreOp: FFfix ? "discard" : undefined,
+                },
+            });
+            this.renderPass.setPipeline(this.blend_pipeline);
+            this.renderPass.setBindGroup(0, cameraBindGroup);
+
+            this.renderNode(scene, false);
+
+            this.renderPass.end();
+            this.device.queue.submit([encoder.finish()]);
+        }
     }
 
     /**
      * @param {Node} node
+     * @param {boolean} opaque_pass
      * @param {import("extern/glm/mat4.js").Mat4Like} modelMatrix
      */
-    renderNode(node, modelMatrix = mat4.create()) {
+    renderNode(node, opaque_pass, modelMatrix = mat4.create()) {
         // skip rendering hidden nodes
         if (node.hidden) return;
 
@@ -381,20 +491,16 @@ export class RinzlerRenderer {
         this.renderPass.setBindGroup(1, modelBindGroup);
 
         for (const model of getModels(node)) {
-            this.renderModel(model);
+            for (const primitive of model.primitives) {
+                if (!isInThisPass(opaque_pass, primitive.material.alphaMode)) {
+                    continue; // skip rendering primitive if not in pass
+                }
+                this.renderPrimitive(primitive);
+            }
         }
 
         for (const child of node.children) {
-            this.renderNode(child, modelMatrix);
-        }
-    }
-
-    /**
-     * @param {Model} model
-     */
-    renderModel(model) {
-        for (const primitive of model.primitives) {
-            this.renderPrimitive(primitive);
+            this.renderNode(child, opaque_pass, modelMatrix);
         }
     }
 
@@ -409,6 +515,17 @@ export class RinzlerRenderer {
             0,
             new Float32Array(primitive.material.baseFactor),
         );
+        // per GLTF spec alphaCutoff is only applied in MASK mode
+        // (a<0.0) => always false (even when a=0.0) => no discard
+        const alphaCutoff =
+            primitive.material.alphaMode == "MASK"
+                ? primitive.material.alphaCutoff
+                : 0.0;
+        this.device.queue.writeBuffer(
+            materialUniformBuffer,
+            16,
+            new Float32Array([alphaCutoff, 0, 0, 0]),
+        );
         this.renderPass.setBindGroup(2, materialBindGroup);
         const { vertexBuffer, indexBuffer } = this.prepareMesh(
             primitive.mesh,
@@ -418,5 +535,19 @@ export class RinzlerRenderer {
         this.renderPass.setIndexBuffer(indexBuffer, "uint32");
 
         this.renderPass.drawIndexed(primitive.mesh.indices.length);
+    }
+}
+
+/**
+ * Returns true if it sould be rendered in this pass given current pass and alphaMode
+ * @param {boolean} opaque_pass
+ * @param {import('../../engine/core/Material.js').AlphaMode} alphaMode
+ * @returns {boolean}
+ */
+function isInThisPass(opaque_pass, alphaMode) {
+    if (opaque_pass) {
+        return alphaMode == "OPAQUE" || alphaMode == "MASK";
+    } else {
+        return alphaMode == "BLEND";
     }
 }

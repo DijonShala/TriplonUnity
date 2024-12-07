@@ -24,7 +24,11 @@ export class Trail extends Node {
             new RAPIER.RigidBodyDesc(RAPIER.RigidBodyType.Fixed),
         );
         this.body.colliders = [];
-
+        color[3] = 0.4; // set alpha
+        // premultiply alpha
+        color[0] *= color[3];
+        color[1] *= color[3];
+        color[2] *= color[3];
         this.addComponent(
             new Model({
                 primitives: [
@@ -33,6 +37,7 @@ export class Trail extends Node {
                         material: new Material({
                             // barva sledi
                             baseFactor: color,
+                            alphaMode: "BLEND",
                         }),
                     }),
                 ],

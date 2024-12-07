@@ -251,6 +251,11 @@ export class GLTFLoader {
             options.emissionFactor = gltfSpec.emissiveFactor;
         }
 
+        // https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#_material_alphamode
+        options.alphaMode = gltfSpec.alphaMode ?? "OPAQUE";
+        // https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#_material_alphacutoff
+        options.alphaCutoff = gltfSpec.alphaCutoff ?? 0.5;
+
         if (gltfSpec.occlusionTexture) {
             options.occlusionTexture = this.loadTexture(
                 gltfSpec.occlusionTexture.index,

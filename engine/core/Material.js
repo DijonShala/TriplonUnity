@@ -1,3 +1,7 @@
+/**
+ * @typedef {'OPAQUE'|'MASK'|'BLEND'} AlphaMode
+ */
+
 export class Material {
     /**
      * @param {Object} [param0={}]
@@ -13,6 +17,8 @@ export class Material {
      * @param {number} [param0.occlusionFactor=1]
      * @param {number} [param0.roughnessFactor=1]
      * @param {number} [param0.metalnessFactor=1]
+     * @param {AlphaMode} [param0.alphaMode="OPAQUE"]
+     * @param {number} [param0.alphaCutoff=0.5]
      */
     constructor({
         baseTexture,
@@ -28,6 +34,8 @@ export class Material {
         occlusionFactor = 1,
         roughnessFactor = 1,
         metalnessFactor = 1,
+        alphaMode = "OPAQUE",
+        alphaCutoff = 0.5,
     } = {}) {
         this.baseTexture = baseTexture;
         this.emissionTexture = emissionTexture;
@@ -42,5 +50,8 @@ export class Material {
         this.occlusionFactor = occlusionFactor;
         this.roughnessFactor = roughnessFactor;
         this.metalnessFactor = metalnessFactor;
+
+        this.alphaMode = alphaMode;
+        this.alphaCutoff = alphaCutoff;
     }
 }

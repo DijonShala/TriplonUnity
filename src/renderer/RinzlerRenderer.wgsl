@@ -3,12 +3,8 @@ struct VertexInput {
     @location(1) texcoords: vec2f,
 }
 
-struct VertexOutput {
+struct Middle {
     @builtin(position) position: vec4f,
-    @location(1) texcoords: vec2f,
-}
-
-struct FragmentInput {
     @location(1) texcoords: vec2f,
 }
 
@@ -28,6 +24,7 @@ struct ModelUniforms {
 
 struct MaterialUniforms {
     baseFactor: vec4f,
+    alphaCutoff: f32,
 }
 
 @group(0) @binding(0) var<uniform> camera: CameraUniforms;
@@ -38,11 +35,9 @@ struct MaterialUniforms {
 @group(2) @binding(1) var baseTexture: texture_2d<f32>;
 @group(2) @binding(2) var baseSampler: sampler;
 
-const ALPHA_TRESH: f32 = 0.01;
-
 @vertex
-fn vertex(input: VertexInput) -> VertexOutput {
-    var output: VertexOutput;
+fn vertex(input: VertexInput) -> Middle {
+    var output: Middle;
 
     output.position = camera.projectionMatrix * camera.viewMatrix * model.modelMatrix * vec4(input.position, 1);
     output.texcoords = input.texcoords;
@@ -51,12 +46,12 @@ fn vertex(input: VertexInput) -> VertexOutput {
 }
 
 @fragment
-fn fragment(input: FragmentInput) -> FragmentOutput {
+fn fragment(input: Middle) -> FragmentOutput {
     var output: FragmentOutput;
 
     output.color = textureSample(baseTexture, baseSampler, input.texcoords) * material.baseFactor;
 
-    if (output.color.a < ALPHA_TRESH) {
+    if (output.color.a < material.alphaCutoff) {
       discard;
     }
 
