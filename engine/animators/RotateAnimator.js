@@ -1,6 +1,5 @@
-import { vec3 } from "../../extern/glm/index.js";
-
 import { Transform } from "../core/Transform.js";
+import { Quat } from "../../extern/glm/gl-matrix.js";
 
 export class RotateAnimator {
     constructor(
@@ -53,11 +52,10 @@ export class RotateAnimator {
             return;
         }
 
-        quat.slerp(
-            transform.rotation,
-            this.startRotation,
-            this.endRotation,
-            interpolation,
-        );
+        const rota = transform.rotation;
+        // Interpolate between startRotation and endRotation using SLERP
+        Quat.slerp(rota, this.startRotation, this.endRotation, interpolation);
+        // Apply the interpolated rotation
+        transform.rotation = rota;
     }
 }

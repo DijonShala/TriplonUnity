@@ -16,7 +16,7 @@ const discs = [];
  */
 function randomPosition() {
     const x = Math.random() * 100 - 50;
-    const y = Math.random() < 0.5 ? 3 : -16;
+    const y = Math.random() < 0.5 ? 4 : -16;
     const z = Math.random() * 250 - 100;
     return [x, y, z];
 }

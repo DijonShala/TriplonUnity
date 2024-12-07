@@ -17,6 +17,8 @@ export class TranslateAnimator {
         this.startTime = startTime;
         this.loop = loop;
         this.playing = true;
+        this.transform = this.node.getComponentOfType(Transform);
+        this.original = this.transform.translation;
     }
 
     play() {
@@ -32,7 +34,6 @@ export class TranslateAnimator {
         if (!this.playing) {
             return;
         }
-
         const elapsed = t - this.startTime;
         const loopTime = 1000 / this.frequency;
 
@@ -51,14 +52,10 @@ export class TranslateAnimator {
     }
 
     updateNode(offsetY) {
-        const transform = this.node.getComponentOfType(Transform);
-        if (transform) {
-            const originalPosition = transform.translation;
-            transform.translation = vec3.fromValues(
-                originalPosition[0],
-                offsetY,
-                originalPosition[2],
-            );
-        }
+        this.transform.translation = [
+            this.original[0],
+            this.original[1] + offsetY,
+            this.original[2],
+        ];
     }
 }
