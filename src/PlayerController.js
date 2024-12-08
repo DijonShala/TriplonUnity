@@ -138,19 +138,14 @@ export class PlayerController {
         const steer_power = Math.PI / 12;
         const boost_multiplier = 3;
         // TODO: no stopping
-        let forward =
-            (this.keys[this.key_controls.up] ? 1 : 0) -
-            (this.keys[this.key_controls.down] ? 1 : 0);
+        let forward = 1;
         let force = engine_power * forward;
         if (this.keys[this.key_controls.boost] && this.boost_available) {
-            // console.log("Boost activated");
             force *= boost_multiplier;
             this.boost_timer += dt;
             if (this.boost_timer >= this.boost_duration) {
                 this.boost_available = false;
-                //TODO: this.player.disc.hidden=true;
                 this.boost_timer = 0;
-                console.log("Boost ended");
             }
         }
         this.controller.setWheelEngineForce(0, force);

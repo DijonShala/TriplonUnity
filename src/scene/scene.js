@@ -5,6 +5,7 @@ import { arena } from "./arena.js";
 import { disc } from "./disc.js";
 import { Body } from "../Body.js";
 import { PlayerController } from "../PlayerController.js";
+import { disc_fx } from "../audio.js";
 //import { floor } from "./floor.js";
 
 export const scene = new Node();
@@ -32,13 +33,11 @@ function generateNewDisc() {
 
 scene.addComponent({
     update(_t, dt) {
-        // Update worlds Physics
         step(dt);
         if (discs.length < 6) {
             setTimeout(() => {
                 if (discs.length < 6) {
                     generateNewDisc();
-                    //console.log("New disc generated");
                 }
             }, 5000);
         }
@@ -55,19 +54,17 @@ scene.addComponent({
                             .boost_available
                             ? (player.disc.hidden = false)
                             : (player.disc.hidden = true);
-                        if (
-                            !player.cycle.getComponentOfType(PlayerController)
-                                .boost_available
-                        ) {
-                            if (player) {
-                                console.log(`${player.name} collected a disc!`);
-                                player.cycle.getComponentOfType(
-                                    PlayerController,
-                                ).boost_available = true;
-                                player.disc.hidden = false;
-                                scene.removeChild(discNode);
-                                discs.splice(index, 1);
-                            }
+                        if (player) {
+                            disc_fx.play();
+                            player.cycle.getComponentOfType(
+                                PlayerController,
+                            ).boost_available = true;
+                            player.cycle.getComponentOfType(
+                                PlayerController,
+                            ).boost_timer = 0;
+                            player.disc.hidden = false;
+                            scene.removeChild(discNode);
+                            discs.splice(index, 1);
                         }
                     },
                 );

@@ -17,5 +17,6 @@
 + assets/*.svg
 + assets/*.opus
 + assets/*.ogg
++ assets/background.jpg
 + assets/edition.png
 - **

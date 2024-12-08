@@ -1,8 +1,8 @@
 // @ts-check
 import { Body } from "../Body.js";
-import { Model } from "../../engine/core.js";
 import { GLTFLoader } from "../../engine/loaders/GLTFLoader.js";
 import { world } from "../rapier.js";
+import { endGame } from "../main.js";
 
 const loader = new GLTFLoader();
 await loader.load(new URL("../../assets/arena.gltf", import.meta.url));
@@ -10,7 +10,6 @@ await loader.load(new URL("../../assets/arena.gltf", import.meta.url));
 export const arena = loader.loadScene(0);
 
 // connect physics with arena
-
 arena
     .filter((node) => node.name.includes("hill"))
     .forEach((node) => {
@@ -29,7 +28,6 @@ const walls = arena
 walls.forEach((node) => {
     node.addComponent(Body.from_node(node, "wall"));
 });
-
 arena.addComponent({
     update: () => {
         walls.forEach((node) => {
@@ -43,6 +41,8 @@ arena.addComponent({
                      */
                     // @ts-ignore
                     const player = otherCollider.parent().userData.parent;
+
+                    endGame(player.name);
                     console.log(`${player.name} crashed in the wall!`);
                 },
             );

@@ -13,10 +13,22 @@ export class AudioPlayer {
         this.audio.volume = volume;
     }
 
-    /** Plays audio from start */
+    /**
+     * Plays audio from start
+     * @returns {Promise<void>}
+     */
     play() {
         this.audio.currentTime = 0;
-        this.audio.play();
+        return this.audio.play();
+    }
+
+    /**
+     * starts playing if not already
+     */
+    ensure_playing() {
+        if (intro_music.audio.paused) {
+            this.audio.play();
+        }
     }
 
     stop() {
@@ -25,16 +37,25 @@ export class AudioPlayer {
 }
 
 export const intro_music = new AudioPlayer(
-    "../assets/Karl Casey - White Bat X - 14 Midnight.ogg",
+    new URL(
+        "../assets/Karl Casey - White Bat X - 14 Midnight.ogg",
+        import.meta.url,
+    ).toString(),
     0.05,
     true,
 );
 export const ambient_music = new AudioPlayer(
-    "../assets/Arena (Ambient remix).opus",
+    new URL("../assets/Arena (Ambient remix).opus", import.meta.url).toString(),
     0.7,
     true,
 );
-export const disc_fx = new AudioPlayer("../assets/eol_low_synth.opus", 0.25);
+export const disc_fx = new AudioPlayer(
+    new URL("../assets/eol_low_synth.opus", import.meta.url).toString(),
+    0.25,
+);
 //export const eol_low_fx = new AudioPlayer("../assets/eol_synth.opus", 0.25);
 //export const disc_fx = new AudioPlayer("../assets/The Son Of Disc.opus", 0.1);
-export const end_fx = new AudioPlayer("../assets/Armory end.opus", 0.25);
+export const end_fx = new AudioPlayer(
+    new URL("../assets/Armory end.opus", import.meta.url).toString(),
+    0.25,
+);

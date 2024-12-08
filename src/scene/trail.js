@@ -6,10 +6,9 @@ import {
     Mesh,
     Vertex,
 } from "../../engine/core.js";
-import { Body } from "../Body.js";
-import { vec3, mat4 } from "../../extern/glm/index.js";
+import { vec3 } from "../../extern/glm/index.js";
 import { world, RAPIER } from "../rapier.js";
-import { renderer } from "../main.js";
+import { renderer, endGame } from "../main.js";
 
 export class Trail extends Node {
     constructor(
@@ -48,7 +47,6 @@ export class Trail extends Node {
             update: this.update.bind(this),
         });
     }
-
     // Move update function out of addComponent for clarity
     update(t) {
         this.body.colliders.forEach((collider) => {
@@ -56,6 +54,7 @@ export class Trail extends Node {
                 // This closure is called on each collider potentially
                 // intersecting the collider `collider`.
                 const player = otherCollider.parent().userData.parent;
+                endGame(player.name);
                 console.log(`${player.name} crashed in the ${this.name}!`);
             });
         });

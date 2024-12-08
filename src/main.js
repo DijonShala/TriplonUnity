@@ -6,28 +6,40 @@ import { Player } from "./scene/player.js";
 import { RenderTarget } from "./renderer/RenderTarget.js";
 import { KeyControls, PlayerController } from "./PlayerController.js";
 import { BoostBar } from "./BoostBar.js";
+import { ambient_music, end_fx, intro_music } from "./audio.js";
+import { showEndGameDisplay } from "./menu.js";
+
 //import { dbgcamera } from "./scene/dbgcamera.js";
 
 export const renderer = new RinzlerRenderer();
 await renderer.initialize();
 
-// p1 player is hardcoded because it's always needed
 const canvas1 = document.getElementById("canvas-p1");
-let p1 = new Player();
-scene.addChild(p1);
-let p1BoostBar = new BoostBar(canvas1, { color: "green", position: "center" });
-
-const render_targets = [
-    new RenderTarget(
-        renderer.device,
-        // @ts-ignore
-        canvas1,
-        p1.camera,
-    ),
-];
+let p1 = null;
+export let p1BoostBar = null;
 let p2 = null;
-let p2BoostBar = null;
-function add_p2() {
+export let p2BoostBar = null;
+const render_targets = [];
+export function add_p1() {
+    if (!p1) {
+        p1 = new Player();
+        scene.addChild(p1);
+        p1BoostBar = new BoostBar(canvas1, {
+            color: "green",
+            position: "center",
+        });
+        render_targets.push(
+            new RenderTarget(
+                renderer.device,
+                // @ts-ignore
+                canvas1,
+                p1.camera,
+            ),
+        );
+    }
+}
+
+export function add_p2() {
     if (canvas1.classList.contains("halfscreen")) {
         return null;
     }
@@ -51,30 +63,32 @@ function add_p2() {
     );
     return p2BoostBar;
 }
-add_p2();
-
+//add_p2();
 // uncomment to enable dbg camera
-
-new UpdateSystem({
+let game_loop = new UpdateSystem({
     update: (t, dt) => {
         scene.traverse((node) => {
             for (const component of node.components) {
                 component.update?.(t, dt);
             }
         });
-        const p1Controller = p1.cycle.getComponentOfType(PlayerController);
+        const p1Controller = p1
+            ? p1.cycle.getComponentOfType(PlayerController)
+            : null;
         const p2Controller = p2
             ? p2.cycle.getComponentOfType(PlayerController)
             : null;
-        if (!p1Controller.boost_available) {
-            p1.disc.hidden = true;
-            p1BoostBar.container.style.display = "none";
-        } else {
-            p1BoostBar.update(
-                p1Controller.boost_available,
-                p1Controller.boost_timer,
-                p1Controller.boost_duration,
-            );
+        if (p1) {
+            if (!p1Controller.boost_available) {
+                p1.disc.hidden = true;
+                p1BoostBar.container.style.display = "none";
+            } else {
+                p1BoostBar.update(
+                    p1Controller.boost_available,
+                    p1Controller.boost_timer,
+                    p1Controller.boost_duration,
+                );
+            }
         }
         if (p2) {
             if (!p2Controller.boost_available) {
@@ -94,4 +108,23 @@ new UpdateSystem({
             renderer.render(scene, render_target);
         });
     },
-}).start();
+});
+game_loop.start();
+
+let gameEnded = false;
+/**
+ * @param {string} loser
+ */
+export function endGame(loser) {
+    if (gameEnded) return;
+    console.log("endgame");
+    gameEnded = true;
+    game_loop.stop();
+    end_fx.play();
+    ambient_music.stop();
+    // play intro after fx
+    setTimeout(() => {
+        intro_music.play();
+    }, 5000);
+    showEndGameDisplay(loser);
+}
