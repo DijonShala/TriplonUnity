@@ -48,8 +48,7 @@ export class Body extends Transform {
                 w: rotation[3],
             })
             .setUserData(node);
-        //.setCanSleep(true)
-        //.setCcdEnabled(false);
+        //.setCcdEnabled(type == "player");
 
         let rigidBody = world.createRigidBody(rigidBodyDesc);
         let colliders = primitives.map((primitive) => {

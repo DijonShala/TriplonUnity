@@ -4,7 +4,7 @@ await RAPIER.init();
 export { RAPIER };
 export * from "../extern/rapier3d-compat/rapier.js";
 
-const gravity = { x: 0.0, y: -9.81, z: 0.0 };
+const gravity = { x: 0.0, y: -15, z: 0.0 };
 export const world = new RAPIER.World(gravity);
 
 /**
