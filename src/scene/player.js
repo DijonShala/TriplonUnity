@@ -73,7 +73,7 @@ export class Player extends Node {
                     this.body.translation[1] > 50 ||
                     this.body.translation[1] < -25
                 )
-                    endGame(this.name);
+                    endGame(this.name, "out of arena");
             },
         });
 

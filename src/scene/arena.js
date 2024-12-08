@@ -42,8 +42,7 @@ arena.addComponent({
                     // @ts-ignore
                     const player = otherCollider.parent().userData.parent;
 
-                    endGame(player.name);
-                    console.log(`${player.name} crashed in the wall!`);
+                    endGame(player.name, "crashed in the wall!");
                 },
             );
         });

@@ -88,10 +88,11 @@ export let game_loop = new UpdateSystem({
 let gameEnded = false;
 /**
  * @param {string} loser
+ * @param {string} reason
  */
-export function endGame(loser) {
+export function endGame(loser, reason = "had black magic") {
     if (gameEnded) return;
-    console.log("endgame");
+    console.log("endgame", loser, reason);
     gameEnded = true;
     game_loop.stop();
     end_fx.play();
@@ -102,6 +103,6 @@ export function endGame(loser) {
     }, 5000);
 
     import("./menu.js").then((menu) => {
-        menu.showEndGameDisplay(loser);
+        menu.showEndGameDisplay(loser, reason);
     });
 }

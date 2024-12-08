@@ -96,25 +96,22 @@ playButton.addEventListener("click", () => {
     game_loop.start();
 });
 
-export function showEndGameDisplay(loser) {
+export function showEndGameDisplay(loser, reason) {
     const endGameDisplay = document.getElementById("end-game-display");
     const endGameMessage = document.getElementById("end-game-message");
-    const timeValue = document.getElementById("time-value");
     endGameDisplay.style.display = "flex";
+    survivalTimeDiv.hidden = false;
     if (gameMode == "single") {
-        endGameMessage.textContent = "Game Over";
-        survivalTimeDiv.hidden = false;
+        endGameMessage.textContent = `Game Over: player ${reason}`;
         stopSurvivalTimer();
-        if (timeValue) {
-            const minutes = Math.floor(survivalTime / 60);
-            const seconds = survivalTime % 60;
-            timeValue.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-        }
+        const minutes = Math.floor(survivalTime / 60);
+        const seconds = survivalTime % 60;
+        survivalTimeDiv.innerHTML = `You survived for <span id="time-value">${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}</span>!`;
     } else {
-        survivalTimeDiv.hidden = true;
         if (loser == "p1") loser = "Player 1";
         if (loser == "p2") loser = "Player 2";
         endGameMessage.textContent = `${loser} LOST`;
+        survivalTimeDiv.innerHTML = `${loser} ${reason}`;
     }
 
     document.getElementById("restart-button").onclick = () => {

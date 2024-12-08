@@ -54,8 +54,7 @@ export class Trail extends Node {
                 // This closure is called on each collider potentially
                 // intersecting the collider `collider`.
                 const player = otherCollider.parent().userData.parent;
-                endGame(player.name);
-                console.log(`${player.name} crashed in the ${this.name}!`);
+                endGame(player.name, `crashed in the ${this.name}!`);
             });
         });
 
