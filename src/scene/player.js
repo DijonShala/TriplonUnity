@@ -73,12 +73,16 @@ export class Player extends Node {
 
         this.addComponent({
             update: (t) => {
-                console.log(t);
                 if (
                     this.body.translation[1] > 50 ||
                     this.body.translation[1] < -25
-                )
+                ) {
                     endGame(this.name, "out of arena");
+                }
+
+                if (this.prevT == 0) {
+                    this.prevT = t;
+                }
 
                 const translation = this.body.translation.map((coord) => {
                     return Math.round(coord * 10) / 10;
