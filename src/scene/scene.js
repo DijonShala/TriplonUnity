@@ -6,7 +6,6 @@ import { disc } from "./disc.js";
 import { Body } from "../Body.js";
 import { PlayerController } from "../PlayerController.js";
 import { disc_fx } from "../audio.js";
-//import { floor } from "./floor.js";
 
 export const scene = new Node();
 const discs = [];
