@@ -4,10 +4,9 @@ import { RinzlerRenderer } from "./renderer/RinzlerRenderer.js";
 import { scene } from "./scene/scene.js";
 import { Player } from "./scene/player.js";
 import { RenderTarget } from "./renderer/RenderTarget.js";
-import { KeyControls, PlayerController } from "./PlayerController.js";
+import { KeyControls } from "./PlayerController.js";
 import { BoostBar } from "./BoostBar.js";
 import { ambient_music, end_fx, intro_music } from "./audio.js";
-import { showEndGameDisplay } from "./menu.js";
 
 //import { dbgcamera } from "./scene/dbgcamera.js";
 
@@ -102,5 +101,8 @@ export function endGame(loser) {
     setTimeout(() => {
         intro_music.play();
     }, 5000);
-    showEndGameDisplay(loser);
+
+    import("./menu.js").then((menu) => {
+        menu.showEndGameDisplay(loser);
+    });
 }
