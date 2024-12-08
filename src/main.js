@@ -70,7 +70,7 @@ export function add_p2() {
 }
 //add_p2();
 // uncomment to enable dbg camera
-let game_loop = new UpdateSystem({
+export let game_loop = new UpdateSystem({
     update: (t, dt) => {
         scene.traverse((node) => {
             for (const component of node.components) {
@@ -84,7 +84,6 @@ let game_loop = new UpdateSystem({
         });
     },
 });
-game_loop.start();
 
 let gameEnded = false;
 /**

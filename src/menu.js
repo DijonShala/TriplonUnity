@@ -1,4 +1,4 @@
-import { add_p1, add_p2 } from "./main.js";
+import { add_p1, add_p2, game_loop } from "./main.js";
 import { intro_music, ambient_music } from "./audio.js";
 const singlePlayerButton = document.getElementById("singleplayer");
 const multiplayerButton = document.getElementById("multiplayer");
@@ -93,6 +93,7 @@ playButton.addEventListener("click", () => {
         add_p1();
         add_p2();
     }
+    game_loop.start();
 });
 
 export function showEndGameDisplay(loser) {
