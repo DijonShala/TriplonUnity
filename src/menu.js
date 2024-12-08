@@ -9,10 +9,26 @@ const fullscreenDiv = document.querySelector(".fullscreen");
 const survivalTimerDiv = document.getElementById("survival-timer");
 const survivalTimeDiv = document.getElementById("survival-time");
 const survivalTimeValueSpan = document.getElementById("survival-time-value");
+const infoButton = document.getElementById("infoButton");
+const overlay = document.getElementById("overlay");
+const closeOverlay = document.getElementById("closeOverlay");
 
 intro_music.play().catch((_) => {
     /*Ignore autoplay blocked errors*/
 });
+
+infoButton.addEventListener("click", () => {
+    overlay.style.display = "flex";
+});
+closeOverlay.addEventListener("click", () => {
+    overlay.style.display = "none";
+});
+overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) {
+        overlay.style.display = "none";
+    }
+});
+
 /**
  * @typedef {'single'|'multi'} GameMode
  * @type {GameMode?}
@@ -97,7 +113,7 @@ export function showEndGameDisplay(loser) {
         survivalTimeDiv.hidden = true;
         if (loser == "p1") loser = "Player 1";
         if (loser == "p2") loser = "Player 2";
-        endGameMessage.textContent = `${loser} lost`;
+        endGameMessage.textContent = `${loser} LOST`;
     }
 
     document.getElementById("restart-button").onclick = () => {

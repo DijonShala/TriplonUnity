@@ -25,7 +25,7 @@ export class BoostBar {
     }
     centerBoostBar() {
         this.container.style.position = "absolute";
-        this.container.style.top = "10%";
+        this.container.style.top = "20%";
         this.container.style.left = "50%";
         this.container.style.transform = "translate(-50%, -50%)";
     }
