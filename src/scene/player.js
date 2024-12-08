@@ -17,7 +17,7 @@ export class Player extends Node {
      */
     constructor(
         name = "p1",
-        pos = [250, 10, 10],
+        pos = [250, 1.2, 10],
         key_controls = KeyControls.WASD(),
     ) {
         super(name);

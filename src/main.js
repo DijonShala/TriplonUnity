@@ -53,7 +53,7 @@ export function add_p2() {
         `<canvas class="halfscreen" id="canvas-p2"> </canvas>`,
     );
     const canvas2 = document.getElementById("canvas-p2");
-    p2 = new Player("p2", [250, 10, -10], KeyControls.ARROWS());
+    p2 = new Player("p2", [250, 1.2, -10], KeyControls.ARROWS());
     scene.addChild(p2);
     p2.add_boost_bar(
         new BoostBar(canvas2, { color: "#5113ff", position: "right" }),
