@@ -10,7 +10,9 @@ const survivalTimerDiv = document.getElementById("survival-timer");
 const survivalTimeDiv = document.getElementById("survival-time");
 const survivalTimeValueSpan = document.getElementById("survival-time-value");
 
-intro_music.play();
+intro_music.play().catch((_) => {
+    /*Ignore autoplay blocked errors*/
+});
 /**
  * @typedef {'single'|'multi'} GameMode
  * @type {GameMode?}

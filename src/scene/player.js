@@ -16,7 +16,7 @@ export class Player extends Node {
      */
     constructor(
         name = "p1",
-        pos = [0, 10, -50],
+        pos = [250, 10, 10],
         key_controls = KeyControls.WASD(),
     ) {
         super(name);
@@ -32,7 +32,6 @@ export class Player extends Node {
         this.cycle.addComponent(
             new Transform({
                 translation: pos,
-                rotation: quat.create().rotateY(Math.PI / 2),
             }),
         );
 

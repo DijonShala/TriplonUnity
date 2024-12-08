@@ -11,17 +11,21 @@ import { disc_fx } from "../audio.js";
 export const scene = new Node();
 const discs = [];
 
+function getRandomInt(d) {
+    return Math.floor(Math.random() * 2 * d - d);
+}
+
 /**
  * Utility to generate random positions within a range
  * @returns {[number, number, number]} A tuple of three numbers representing x, y, z coordinates.
  */
 function randomPosition() {
-    const x = Math.random() * 100 - 50;
+    const x = getRandomInt(300);
     const y = Math.random() < 0.5 ? 4 : -16;
-    const z = Math.random() * 250 - 100;
+    const z = getRandomInt(100);
     return [x, y, z];
 }
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 10; i++) {
     generateNewDisc();
 }
 function generateNewDisc() {
