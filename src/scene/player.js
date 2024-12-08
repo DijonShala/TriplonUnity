@@ -7,6 +7,7 @@ import { cycle as c1, cycle2 as c2 } from "./cycle.js";
 import { Vector3, Quaternion, world, RAPIER } from "../rapier.js";
 import { Trail } from "./trail.js";
 import { BoostBar } from "../BoostBar.js";
+import { endGame } from "../main.js";
 
 export class Player extends Node {
     /**
@@ -65,6 +66,16 @@ export class Player extends Node {
         let t = new Trail(`trail_${this.name}`, color);
         this.addChild(t);
         this.trail = this.children[1];
+
+        this.addComponent({
+            update: () => {
+                if (
+                    this.body.translation[1] > 50 ||
+                    this.body.translation[1] < -25
+                )
+                    endGame(this.name);
+            },
+        });
 
         // HACK physique to make it work like we want
 
