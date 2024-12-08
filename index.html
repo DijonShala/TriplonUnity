@@ -326,6 +326,7 @@
                     arena and win the game.
                 </h3>
                 <button id="infoButton">CREDITS</button>
+                <div class="loader-container"><div class="loader"></div></div>
                 <div id="overlay" class="overlay">
                     <div class="overlay-content">
                         <span class="close-button" id="closeOverlay">X</span>
@@ -400,4 +401,12 @@
             <button id="restart-button">PLAY AGAIN</button>
         </div>
     </body>
+    <script>
+        window.onload = (event) => {
+            console.log("page is fully loaded");
+            document.getElementsByClassName(
+                "loader-container",
+            )[0].style.display = "none";
+        };
+    </script>
 </html>
