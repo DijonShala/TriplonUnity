@@ -6,6 +6,7 @@ import { KeyControls, PlayerController } from "../PlayerController.js";
 import { cycle as c1, cycle2 as c2 } from "./cycle.js";
 import { Vector3, Quaternion, world, RAPIER } from "../rapier.js";
 import { Trail } from "./trail.js";
+import { BoostBar } from "../BoostBar.js";
 
 export class Player extends Node {
     /**
@@ -37,6 +38,8 @@ export class Player extends Node {
 
         // hide disc
         this.disc.hidden = true;
+        /** @type{BoostBar?} */
+        this.boost_bar = null;
 
         // add camera
         this.camera = new Node();
@@ -53,7 +56,8 @@ export class Player extends Node {
         this.body = Body.from_node(this.cycle, "player");
         this.cycle.addComponent(this.body);
         // add controller
-        this.cycle.addComponent(new PlayerController(this.body, key_controls));
+        this.controller = new PlayerController(this.body, key_controls);
+        this.cycle.addComponent(this.controller);
         //add trail
         //get color to use for trail
         const color =
@@ -105,5 +109,28 @@ export class Player extends Node {
             this.body.rigidBody,
         );
         */
+    }
+
+    /**
+     * @param {BoostBar} boost_bar
+     */
+    add_boost_bar(boost_bar) {
+        this.boost_bar = boost_bar;
+        this.addComponent({
+            update: () => {
+                if (this.boost_bar) {
+                    if (!this.controller.boost_available) {
+                        this.disc.hidden = true;
+                        this.boost_bar.container.style.display = "none";
+                    } else {
+                        this.boost_bar.update(
+                            this.controller.boost_available,
+                            this.controller.boost_timer,
+                            this.controller.boost_duration,
+                        );
+                    }
+                }
+            },
+        });
     }
 }

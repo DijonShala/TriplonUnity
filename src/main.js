@@ -24,10 +24,12 @@ export function add_p1() {
     if (!p1) {
         p1 = new Player();
         scene.addChild(p1);
-        p1BoostBar = new BoostBar(canvas1, {
-            color: "green",
-            position: "center",
-        });
+        p1.add_boost_bar(
+            new BoostBar(canvas1, {
+                color: "green",
+                position: "center",
+            }),
+        );
         render_targets.push(
             new RenderTarget(
                 renderer.device,
@@ -44,7 +46,9 @@ export function add_p2() {
         return null;
     }
     canvas1.classList.add("halfscreen");
-    p1BoostBar = new BoostBar(canvas1, { color: "green", position: "left" });
+    p1.add_boost_bar(
+        new BoostBar(canvas1, { color: "green", position: "left" }),
+    );
     canvas1.insertAdjacentHTML(
         "afterend",
         `<canvas class="halfscreen" id="canvas-p2"> </canvas>`,
@@ -52,7 +56,9 @@ export function add_p2() {
     const canvas2 = document.getElementById("canvas-p2");
     p2 = new Player("p2", [250, 10, -10], KeyControls.ARROWS());
     scene.addChild(p2);
-    p2BoostBar = new BoostBar(canvas2, { color: "#5113ff", position: "right" });
+    p2.add_boost_bar(
+        new BoostBar(canvas2, { color: "#5113ff", position: "right" }),
+    );
     render_targets.push(
         new RenderTarget(
             renderer.device,
@@ -72,36 +78,6 @@ let game_loop = new UpdateSystem({
                 component.update?.(t, dt);
             }
         });
-        const p1Controller = p1
-            ? p1.cycle.getComponentOfType(PlayerController)
-            : null;
-        const p2Controller = p2
-            ? p2.cycle.getComponentOfType(PlayerController)
-            : null;
-        if (p1) {
-            if (!p1Controller.boost_available) {
-                p1.disc.hidden = true;
-                p1BoostBar.container.style.display = "none";
-            } else {
-                p1BoostBar.update(
-                    p1Controller.boost_available,
-                    p1Controller.boost_timer,
-                    p1Controller.boost_duration,
-                );
-            }
-        }
-        if (p2) {
-            if (!p2Controller.boost_available) {
-                p2.disc.hidden = true;
-                p2BoostBar.container.style.display = "none";
-            } else {
-                p2BoostBar.update(
-                    p2Controller.boost_available,
-                    p2Controller.boost_timer,
-                    p2Controller.boost_duration,
-                );
-            }
-        }
     },
     render: () => {
         render_targets.forEach((render_target) => {
