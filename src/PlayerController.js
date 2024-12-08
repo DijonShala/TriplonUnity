@@ -138,7 +138,9 @@ export class PlayerController {
         const steer_power = Math.PI / 12;
         const boost_multiplier = 3;
         // TODO: no stopping
-        let forward = 1;
+        let forward =
+            (this.keys[this.key_controls.up] ? 1 : 0) -
+            (this.keys[this.key_controls.down] ? 1 : 0);
         let force = engine_power * forward;
         if (this.keys[this.key_controls.boost] && this.boost_available) {
             force *= boost_multiplier;

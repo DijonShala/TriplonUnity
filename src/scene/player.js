@@ -66,14 +66,37 @@ export class Player extends Node {
         let t = new Trail(`trail_${this.name}`, color);
         this.addChild(t);
         this.trail = this.children[1];
+        this.stalePosition = this.body.translation.map((coord) => {
+            return Math.round(coord * 1000) / 1000;
+        });
+        this.prevT = 0;
 
         this.addComponent({
-            update: () => {
+            update: (t) => {
+                console.log(t);
                 if (
                     this.body.translation[1] > 50 ||
                     this.body.translation[1] < -25
                 )
                     endGame(this.name, "out of arena");
+
+                const translation = this.body.translation.map((coord) => {
+                    return Math.round(coord * 10) / 10;
+                });
+
+                if (
+                    JSON.stringify(this.stalePosition) ===
+                    JSON.stringify(translation)
+                ) {
+                    if (t - this.prevT >= 3) {
+                        endGame(this.name, "was too still");
+                    }
+                } else {
+                    this.stalePosition = this.body.translation.map((coord) => {
+                        return Math.round(coord * 10) / 10;
+                    });
+                    this.prevT = t;
+                }
             },
         });
 
